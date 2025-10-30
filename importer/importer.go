@@ -10,6 +10,7 @@ import (
 	"fmt"
 
 	"github.com/lukashonok/teamwork-go-test/importer/importers/csv"
+	"github.com/lukashonok/teamwork-go-test/importer/importers/json"
 	"github.com/lukashonok/teamwork-go-test/types"
 )
 
@@ -21,6 +22,8 @@ func NewImporter(extension, path string) (Importer, error) {
 	switch extension {
 	case "csv":
 		return &csv.CustomerImporterCsv{Path: path}, nil
+	case "json":
+		return &json.CustomerImporterJson{Path: path}, nil
 	default:
 		return nil, fmt.Errorf("invalid extension provided")
 	}

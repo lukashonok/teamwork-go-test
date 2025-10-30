@@ -26,7 +26,7 @@ John,Doe,john@example.com,Male,192.168.1.1
 Jane,Smith,jane@test.org,Female,10.0.0.1
 Bob,Johnson,bob@company.com,Male,172.16.0.1`,
 			expectedRecords:  3,
-			expectedLogCount: 1, // только финальное сообщение
+			expectedLogCount: 1,
 			validateRecords: func(t *testing.T, records []types.Record) {
 				if records[0].FirstName != "John" || records[0].Email != "john@example.com" {
 					t.Errorf("first record mismatch")
@@ -57,7 +57,7 @@ John,Doe,john@example.com,Male,192.168.1.1
 Invalid,Line
 Jane,Smith,jane@test.org,Female,10.0.0.1`,
 			expectedRecords:  2,
-			expectedLogCount: 2, // одна ошибка + финальное сообщение
+			expectedLogCount: 2,
 			validateRecords: func(t *testing.T, records []types.Record) {
 				if len(records) != 2 {
 					t.Errorf("expected 2 valid records, got %d", len(records))
@@ -230,7 +230,6 @@ func TestCustomerImporterCsv_ChannelBuffering(t *testing.T) {
 		t.Errorf("expected 200 records, got %d", count)
 	}
 
-	// Проверяем, что импорт не блокировался
 	t.Logf("Import took %v for %d records", duration, count)
 }
 
@@ -294,10 +293,7 @@ func createBenchmarkCSV(b *testing.B, recordCount int) string {
 	}
 	defer file.Close()
 
-	// Пишем заголовок
 	file.WriteString("first_name,last_name,email,gender,ip_address\n")
-
-	// Пишем записи
 	for i := 0; i < recordCount; i++ {
 		line := fmt.Sprintf("User%d,Test%d,user%d@example%d.com,Male,192.168.%d.%d\n",
 			i, i, i, i%100, i/256, i%256)

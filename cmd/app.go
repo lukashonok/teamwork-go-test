@@ -17,7 +17,7 @@ import (
 func Run() error {
 	app := &cli.Command{
 		Name:   "customerimporter",
-		Usage:  "Read customers from CSV and count email domains",
+		Usage:  "Read data from file and analyze",
 		Flags:  Flags,
 		Action: Action,
 	}
@@ -83,14 +83,14 @@ func Action(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	dataChannel := dataImporter.ImportData(logStream)
+	dataStream := dataImporter.ImportData(logStream)
 
 	// 2. Creating Processor for data
 	dataProcessor, err := processor.NewProcessor(mode)
 	if err != nil {
 		return err
 	}
-	processedData := dataProcessor.ProcessData(dataChannel, logStream, types.ProcessorOptions{Sort: &sort})
+	processedData := dataProcessor.ProcessData(dataStream, logStream, types.ProcessorOptions{Sort: &sort})
 
 	// 3. Creating Exporter for writing result
 	dataExporter, err := exporter.NewExporter(extensionTo, outputWriter)

@@ -176,7 +176,7 @@ User3,Test,valid@example.com,Male,3.3.3.3`,
 }
 
 func TestAction_WithTestData(t *testing.T) {
-	// Тест с реальным файлом test_data.csv из проекта
+	// Test with real test_data.csv from project
 	tmpDir := t.TempDir()
 	outputFile := filepath.Join(tmpDir, "output.csv")
 	logFile := filepath.Join(tmpDir, "test.log")
@@ -189,7 +189,7 @@ func TestAction_WithTestData(t *testing.T) {
 
 	args := []string{
 		"customerimporter",
-		"-i", "test/test_data.csv", // путь к реальному файлу
+		"-i", "test/test_data.csv", // path to file
 		"-o", outputFile,
 		"--logFile", logFile,
 		"-s", "-count",
@@ -200,7 +200,7 @@ func TestAction_WithTestData(t *testing.T) {
 		t.Fatalf("Action failed: %v", err)
 	}
 
-	// Проверяем что файл создан
+	// File created
 	output, err := os.ReadFile(outputFile)
 	if err != nil {
 		t.Fatalf("failed to read output file: %v", err)
@@ -208,18 +208,18 @@ func TestAction_WithTestData(t *testing.T) {
 
 	outputStr := string(output)
 
-	// Проверяем структуру CSV
+	// CSV structure Проверяем структуру CSV
 	lines := strings.Split(strings.TrimSpace(outputStr), "\n")
 	if len(lines) < 2 {
 		t.Errorf("expected at least 2 lines (header + data), got %d", len(lines))
 	}
 
-	// Проверяем заголовок
+	// Header check
 	if lines[0] != "domain,customer_quantity" {
 		t.Errorf("incorrect header: %s", lines[0])
 	}
 
-	// Проверяем что есть домены
+	// Domains check
 	expectedDomains := []string{"github.io", "hubpages.com", "360.cn", "statcounter.com"}
 	for _, domain := range expectedDomains {
 		if !strings.Contains(outputStr, domain) {

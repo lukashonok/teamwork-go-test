@@ -41,7 +41,7 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 			expectedDomains: map[string]uint64{
 				"example.com": 1,
 			},
-			expectedLogCount: 2, // два пустых email
+			expectedLogCount: 2,
 		},
 		{
 			name: "invalid email format",
@@ -54,7 +54,7 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 			expectedDomains: map[string]uint64{
 				"example.com": 1,
 			},
-			expectedLogCount: 2, // два невалидных email
+			expectedLogCount: 2,
 		},
 		{
 			name: "case insensitive domains",
@@ -123,14 +123,14 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Создаём канал для входных данных
+			// Creating channel
 			inputStream := make(chan types.Record, len(tt.records))
 			for _, record := range tt.records {
 				inputStream <- record
 			}
 			close(inputStream)
 
-			// Канал для логов
+			// Channel for logs
 			logStream := make(chan string, 100)
 			var logs []string
 			var wg sync.WaitGroup
@@ -142,19 +142,17 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 				}
 			}()
 
-			// Выполняем обработку
+			// Process
 			processor := DomainCounterProcessor{}
 			result := processor.ProcessData(inputStream, logStream, tt.options)
 
 			close(logStream)
 			wg.Wait()
 
-			// Проверяем количество доменов
 			if len(result) != len(tt.expectedDomains) {
 				t.Errorf("expected %d domains, got %d", len(tt.expectedDomains), len(result))
 			}
 
-			// Проверяем правильность подсчёта
 			resultMap := make(map[string]uint64)
 			for _, r := range result {
 				resultMap[r.Domain] = r.CustomerQuantity
@@ -168,12 +166,12 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 				}
 			}
 
-			// Проверяем логи
+			// Log checks
 			if len(logs) != tt.expectedLogCount {
 				t.Errorf("expected %d log messages, got %d", tt.expectedLogCount, len(logs))
 			}
 
-			// Проверяем сортировку, если указана
+			// Check sorts
 			if tt.options.Sort != nil {
 				verifySorting(t, result, *tt.options.Sort)
 			}
@@ -182,7 +180,7 @@ func TestDomainCounterProcessor_ProcessData(t *testing.T) {
 }
 
 func TestDomainCounterProcessor_ConcurrentSafety(t *testing.T) {
-	// Тест на race conditions
+	// Race conditions
 	processor := DomainCounterProcessor{}
 
 	inputStream := make(chan types.Record, 1000)
@@ -199,7 +197,7 @@ func TestDomainCounterProcessor_ConcurrentSafety(t *testing.T) {
 	logStream := make(chan string, 10)
 	go func() {
 		for range logStream {
-			// Просто читаем логи
+			// Read logs
 		}
 	}()
 
@@ -218,7 +216,7 @@ func TestDomainCounterProcessor_ConcurrentSafety(t *testing.T) {
 	}
 }
 
-// Вспомогательные функции
+// Help functions
 func stringPtr(s string) *string {
 	return &s
 }
@@ -278,7 +276,7 @@ func BenchmarkDomainCounterProcessor(b *testing.B) {
 		{"10K_records_16_workers", 10000, intPtr(16)},
 	}
 
-	// Домены для разнообразия
+	// Domens for test
 	domains := []string{
 		"gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "example.com",
 		"test.org", "company.net", "business.co", "mail.ru", "yandex.ru",
@@ -286,7 +284,6 @@ func BenchmarkDomainCounterProcessor(b *testing.B) {
 
 	for _, bm := range benchmarks {
 		b.Run(bm.name, func(b *testing.B) {
-			// Подготовка данных
 			records := make([]types.Record, bm.recordCount)
 			for i := 0; i < bm.recordCount; i++ {
 				domain := domains[i%len(domains)]
@@ -306,10 +303,8 @@ func BenchmarkDomainCounterProcessor(b *testing.B) {
 			b.ReportAllocs()
 
 			for i := 0; i < b.N; i++ {
-				// Создаём канал для каждой итерации
 				inputStream := make(chan types.Record, 1000)
 
-				// Заполняем канал в отдельной goroutine
 				go func() {
 					for _, record := range records {
 						inputStream <- record
@@ -317,7 +312,6 @@ func BenchmarkDomainCounterProcessor(b *testing.B) {
 					close(inputStream)
 				}()
 
-				// Обрабатываем без логирования для чистоты бенчмарка
 				options := types.ProcessorOptions{Workers: bm.workers}
 				_ = processor.ProcessData(inputStream, nil, options)
 			}

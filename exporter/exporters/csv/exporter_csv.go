@@ -13,7 +13,7 @@ type ExporterCsv struct {
 	Output io.Writer
 }
 
-func (ex *ExporterCsv) ExportData(domainStream []types.ProcessedRecord, logStream chan<- string) {
+func (ex *ExporterCsv) ExportData(dataToExport []types.ProcessedRecord, logStream chan<- string) {
 	writer := csv.NewWriter(ex.Output)
 	defer writer.Flush()
 
@@ -30,7 +30,7 @@ func (ex *ExporterCsv) ExportData(domainStream []types.ProcessedRecord, logStrea
 	}
 
 	// Write each record
-	for _, record := range domainStream {
+	for _, record := range dataToExport {
 		line := []string{
 			record.Domain,
 			strconv.FormatUint(record.CustomerQuantity, 10),
@@ -42,5 +42,5 @@ func (ex *ExporterCsv) ExportData(domainStream []types.ProcessedRecord, logStrea
 		}
 	}
 
-	log(fmt.Sprintf("- Successfully wrote %d processed records as CSV", len(domainStream)))
+	log(fmt.Sprintf("- Successfully wrote %d processed records as CSV", len(dataToExport)))
 }
