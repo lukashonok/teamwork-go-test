@@ -6,23 +6,25 @@
 // but could be 1m lines or run on a small machine).
 package importer
 
-type DomainData struct {
-	Domain           string
-	CustomerQuantity uint64
+import (
+	"fmt"
+
+	"github.com/lukashonok/teamwork-go-test/importer/importers/csv"
+	"github.com/lukashonok/teamwork-go-test/importer/importers/json"
+	"github.com/lukashonok/teamwork-go-test/types"
+)
+
+type Importer interface {
+	ImportData(logStream chan<- string) <-chan types.Record
 }
 
-type CustomerImporter struct {
-	path string
-}
-
-// NewCustomerImporter returns a new CustomerImporter that reads from file at specified path.
-func NewCustomerImporter(path string) *CustomerImporter {
-	return &CustomerImporter{
-		path: path,
+func NewImporter(extension, path string) (Importer, error) {
+	switch extension {
+	case "csv":
+		return &csv.CustomerImporterCsv{Path: path}, nil
+	case "json":
+		return &json.CustomerImporterJson{Path: path}, nil
+	default:
+		return nil, fmt.Errorf("invalid extension provided")
 	}
-}
-
-// ImportDomainData reads and returns sorted customer domain data from CSV file.
-func (ci CustomerImporter) ImportDomainData() ([]DomainData, error) {
-	return []DomainData{}, nil
 }
